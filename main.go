@@ -8,6 +8,8 @@ import (
 )
 
 func main() {
+	fmt.Println("Welcome to the Pokedex!")
+	InitCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
@@ -19,6 +21,22 @@ func main() {
 		input := cleanInput(scanner.Text())
 
 		if len(input) == 0 {
+			continue
+		}
+		command := input[0]
+
+		var found bool
+		for _, cmd := range commands {
+			if cmd.name == command {
+				found = true
+				if err := cmd.callback(); err != nil {
+					fmt.Println("Error executing command:", err)
+				}
+				break
+			}
+		}
+		if !found {
+			fmt.Println("Unknown command")
 			continue
 		}
 
