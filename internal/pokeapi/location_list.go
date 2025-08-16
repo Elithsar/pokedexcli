@@ -12,6 +12,15 @@ func (c Client) GetLocationAreas(pageURL *string) (LocationAreaResponse, error) 
 		url = *pageURL
 	}
 
+	// Check cache first
+	data, ok := c.cache.Get(url)
+	if ok {
+		var cachedResponse LocationAreaResponse
+		if err := json.Unmarshal(data, &cachedResponse); err == nil {
+			return cachedResponse, nil
+		}
+	}
+
 	res, err := http.Get(url)
 	if err != nil {
 		return LocationAreaResponse{}, fmt.Errorf("failed to fetch map data: %w", err)
@@ -26,6 +35,12 @@ func (c Client) GetLocationAreas(pageURL *string) (LocationAreaResponse, error) 
 	if err := decoder.Decode(&response); err != nil {
 		return LocationAreaResponse{}, fmt.Errorf("failed to decode map data: %w", err)
 	}
+
+	data, err = json.Marshal(response)
+	if err != nil {
+		return LocationAreaResponse{}, fmt.Errorf("failed to marshal map data: %w", err)
+	}
+	c.cache.Add(url, data)
 
 	return response, nil
 }

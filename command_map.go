@@ -11,11 +11,11 @@ const (
 	PREV_PAGE commandMapAction = "prev"
 )
 
-func commandMapf(cfg *config) error {
+func commandMapf(cfg *config, params ...string) error {
 	return commandMap(cfg, NEXT_PAGE)
 }
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, params ...string) error {
 	return commandMap(cfg, PREV_PAGE)
 }
 
@@ -31,6 +31,7 @@ func commandMap(cfg *config, action commandMapAction) error {
 			fullURL = cfg.mapPrevPage
 		}
 	}
+
 	res, err := cfg.pokeapiClient.GetLocationAreas(fullURL)
 
 	if err != nil {

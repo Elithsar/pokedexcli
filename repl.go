@@ -31,12 +31,13 @@ func startRepl(cfg *config) {
 			continue
 		}
 		command := input[0]
+		params := input[1:]
 
 		var found bool
 		for _, cmd := range getCommands() {
 			if cmd.name == command {
 				found = true
-				if err := cmd.callback(cfg); err != nil {
+				if err := cmd.callback(cfg, params...); err != nil {
 					fmt.Println("Error executing command:", err)
 				}
 				break
@@ -67,7 +68,7 @@ func cleanInput(text string) []string {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, ...string) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -91,6 +92,11 @@ func getCommands() map[string]cliCommand {
 			name:        "mapb",
 			description: "Displays the names of 20 previous location areas in the Pokemon world.",
 			callback:    commandMapb,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Usage explore <area>\nLists all of the pokemons located in this area.",
+			callback:    commandExplore,
 		},
 	}
 }
