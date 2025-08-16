@@ -13,6 +13,7 @@ type config struct {
 	pokeapiClient *pokeapi.Client
 	mapNextPage   *string
 	mapPrevPage   *string
+	pokemonCaught map[string]pokeapi.Pokemon
 }
 
 func startRepl(cfg *config) {
@@ -34,10 +35,10 @@ func startRepl(cfg *config) {
 		params := input[1:]
 
 		var found bool
-		for _, cmd := range getCommands() {
-			if cmd.name == command {
+		for cmd, c := range getCommands() {
+			if cmd == command {
 				found = true
-				if err := cmd.callback(cfg, params...); err != nil {
+				if err := c.callback(cfg, params...); err != nil {
 					fmt.Println("Error executing command:", err)
 				}
 				break
@@ -97,6 +98,21 @@ func getCommands() map[string]cliCommand {
 			name:        "explore",
 			description: "Usage explore <area>\nLists all of the pokemons located in this area.",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Usage catch <pokemon-name>\nTries to catch a pokemon.",
+			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect <pokemon-name>",
+			description: "Explores a pokemon in the current area.",
+			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Lists all of the caught pokemons.",
+			callback:    commandPokedex,
 		},
 	}
 }
